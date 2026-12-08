@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fixed — Stored XSS Remediated</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>
+        Comment Section <span class="tag good">Fixed</span>
+      </h1>
+
+      <p class="note">
+        Three independent layers stop the same payload:
+      </p>
+      <ol class="layers">
+        <li>
+          <strong>Sanitization on write</strong> — <code>sanitize-html</code> strips
+          any tag or attribute that is not allowlisted before the comment is stored.
+        </li>
+        <li>
+          <strong>Output encoding on render</strong> — comments are inserted with
+          <code>textContent</code>, so markup is displayed as text and never parsed.
+        </li>
+        <li>
+          <strong>Security headers</strong> — <code>helmet</code> sends a
+          <code>Content-Security-Policy</code> that permits only same-origin
+          scripts and blocks inline event handlers with
+          <code>script-src-attr 'none'</code>.
+        </li>
+      </ol>
+
+      <form id="comment-form">
+        <label for="comment-body">Comment</label>
+        <textarea id="comment-body" rows="3" maxlength="1000" placeholder="Write a comment"></textarea>
+        <div class="actions">
+          <button type="submit">Post comment</button>
+          <button type="button" id="clear-comments" class="ghost">Clear all</button>
+        </div>
+      </form>
+
+      <p id="status" class="status" role="status"></p>
+      <div id="comment-list"></div>
+
+      <nav class="back"><a href="/">&larr; Back to overview</a></nav>
+    </main>
+
+    <script src="/app.fixed.js"></script>
+  </body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vulnerable — Stored XSS</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>
+        Comment Section <span class="tag bad">Vulnerable</span>
+      </h1>
+
+      <p class="note">
+        This page has <strong>no Content-Security-Policy</strong> and no
+        <code>helmet</code> headers, and it inserts each comment with
+        <code>innerHTML</code>. Anything a commenter submits becomes markup.
+      </p>
+
+      <form id="comment-form">
+        <label for="comment-body">Comment</label>
+        <textarea id="comment-body" rows="3" maxlength="1000" placeholder="Write a comment"></textarea>
+        <div class="actions">
+          <button type="submit">Post comment</button>
+          <button type="button" id="clear-comments" class="ghost">Clear all</button>
+        </div>
+      </form>
+
+      <p id="status" class="status" role="status"></p>
+      <div id="comment-list"></div>
+
+      <nav class="back"><a href="/">&larr; Back to overview</a></nav>
+    </main>
+
+    <script src="/app.vulnerable.js"></script>
+  </body>
+</html>
