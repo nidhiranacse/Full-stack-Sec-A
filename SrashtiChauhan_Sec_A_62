@@ -1,0 +1,28 @@
+db.orders.aggregate([
+    {
+        $lookup: {
+            from: "users",
+            localField: "userId",
+            foreignField: "_id",
+            as: "customer"
+        }
+    },
+    {
+        $unwind: "$customer"
+    },
+    {
+        $group: {
+            _id: "$userId",
+            customerName: { $first: "$customer.name" },
+            totalSpend: { $sum: "$totalAmount" }
+        }
+    },
+    {
+        $sort: {
+            totalSpend: -1
+        }
+    },
+    {
+        $limit: 5
+    }
+]);
