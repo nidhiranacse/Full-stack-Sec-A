@@ -1,0 +1,30 @@
+const mongoose = require('mongoose');
+
+const orderSchema = new mongoose.Schema({
+    userId: Number,
+    status: String,
+    createdAt: Date,
+    totalAmount: Number
+});
+
+const Order = mongoose.model('Order', orderSchema);
+
+// Write a slow query
+const orders = await Order.find({
+    status: "Delivered",
+    userId: 101
+}).sort({
+    createdAt: -1
+});
+
+orderSchema.index({
+    userId: 1,
+    status: 1,
+    createdAt: -1
+});
+db.orders.find({
+    userId: 101,
+    status: "Delivered"
+}).sort({
+    createdAt: -1
+}).explain("executionStats");
