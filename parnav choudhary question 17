@@ -1,0 +1,162 @@
+
+-- QUESTION 17 PART A
+-- COMPOSITE INDEX OPTIMIZATION
+-- STEP 1: Create Database
+
+CREATE DATABASE IF NOT EXISTS IndexOptimization;
+
+USE IndexOptimization;
+
+
+-- STEP 2: Create a Large Table
+
+DROP TABLE IF EXISTS orders;
+
+CREATE TABLE orders (
+    order_id INT PRIMARY KEY,
+    customer_id INT,
+    department_id INT,
+    status VARCHAR(30),
+    order_date DATE,
+    total_amount DECIMAL(10,2),
+    description VARCHAR(100)
+);
+
+-- STEP 3: Insert 200,000 Records
+
+SET SESSION cte_max_recursion_depth = 200000;
+
+INSERT INTO orders
+    (order_id, customer_id, department_id,
+     status, order_date, total_amount, description)
+
+WITH RECURSIVE numbers AS (
+    SELECT 1 AS n
+
+    UNION ALL
+
+    SELECT n + 1
+    FROM numbers
+    WHERE n < 200000
+)
+
+SELECT
+    n,
+    MOD(n, 10000) + 1,
+    MOD(n, 20) + 1,
+
+    CASE
+        WHEN MOD(n, 4) = 0 THEN 'Completed'
+        WHEN MOD(n, 4) = 1 THEN 'Pending'
+        WHEN MOD(n, 4) = 2 THEN 'Cancelled'
+        ELSE 'Processing'
+    END,
+
+    DATE_ADD('2023-01-01',
+        INTERVAL MOD(n, 1095) DAY),
+
+    MOD(n * 37, 100000) / 100.0,
+
+    CONCAT('Order description ', n)
+
+FROM numbers;
+
+
+-- STEP 4: Check Total Records
+
+SELECT COUNT(*) AS total_records
+FROM orders;
+
+
+-- STEP 5: Execute the Original Slow Query
+
+SELECT
+    order_id,
+    order_date,
+    total_amount
+FROM orders
+WHERE department_id = 7
+  AND status = 'Completed'
+  AND order_date >= '2025-01-01'
+  AND order_date < '2026-01-01'
+ORDER BY order_date DESC
+LIMIT 20;
+
+
+-- STEP 6: Check Execution Plan Before Index
+
+EXPLAIN
+SELECT
+    order_id,
+    order_date,
+    total_amount
+FROM orders
+WHERE department_id = 7
+  AND status = 'Completed'
+  AND order_date >= '2025-01-01'
+  AND order_date < '2026-01-01'
+ORDER BY order_date DESC
+LIMIT 20;
+
+
+-- STEP 7: Create Composite Index
+
+CREATE INDEX idx_orders_composite
+ON orders (
+    department_id,
+    status,
+    order_date,
+    total_amount
+);
+
+
+-- STEP 8: Update Table Statistics
+
+ANALYZE TABLE orders;
+
+
+-- STEP 9: Execute Query Again
+
+SELECT
+    order_id,
+    order_date,
+    total_amount
+FROM orders
+WHERE department_id = 7
+  AND status = 'Completed'
+  AND order_date >= '2025-01-01'
+  AND order_date < '2026-01-01'
+ORDER BY order_date DESC
+LIMIT 20;
+
+
+-- STEP 10: Check Execution Plan After Index
+
+EXPLAIN
+SELECT
+    order_id,
+    order_date,
+    total_amount
+FROM orders
+WHERE department_id = 7
+  AND status = 'Completed'
+  AND order_date >= '2025-01-01'
+  AND order_date < '2026-01-01'
+ORDER BY order_date DESC
+LIMIT 20;
+
+
+-- STEP 11: Use EXPLAIN ANALYZE
+
+EXPLAIN ANALYZE
+SELECT
+    order_id,
+    order_date,
+    total_amount
+FROM orders
+WHERE department_id = 7
+  AND status = 'Completed'
+  AND order_date >= '2025-01-01'
+  AND order_date < '2026-01-01'
+ORDER BY order_date DESC
+LIMIT 20;
