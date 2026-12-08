@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Full Stack Lab 03 - React.js - Jitendra Chamoli</title>
+    <!-- React, ReactDOM, and Babel CDN -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --border-color: #e2e8f0;
+            --danger: #ef4444;
+            --success: #10b981;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #60a5fa;
+            --border-color: #334155;
+            --danger: #f87171;
+            --success: #34d399;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 24px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .header-box {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .theme-btn {
+            background-color: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: var(--shadow);
+        }
+
+        .todo-form {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .todo-input {
+            flex: 1;
+            min-width: 240px;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .add-btn {
+            background-color: var(--success);
+            color: #ffffff;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .error-msg {
+            color: var(--danger);
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+
+        .todo-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .todo-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            padding: 12px 16px;
+            border-radius: 8px;
+        }
+
+        .todo-item.completed span {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .todo-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .complete-btn {
+            background-color: var(--primary);
+            color: #ffffff;
+        }
+
+        .delete-btn {
+            background-color: var(--danger);
+            color: #ffffff;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-muted);
+            font-size: 14px;
+            border-top: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function AddTaskForm({ onAddTask }) {
+            const [text, setText] = useState('');
+            const [error, setError] = useState(false);
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (text.trim() === '') {
+                    setError(true);
+                    return;
+                }
+                onAddTask(text.trim());
+                setText('');
+                setError(false);
+            };
+
+            return (
+                <div>
+                    <form onSubmit={handleSubmit} className="todo-form" noValidate>
+                        <input
+                            type="text"
+                            className="todo-input"
+                            style={{ borderColor: error ? 'var(--danger)' : 'var(--border-color)' }}
+                            placeholder="Enter a new React task..."
+                            value={text}
+                            onChange={(e) => {
+                                setText(e.target.value);
+                                if (error) setError(false);
+                            }}
+                        />
+                        <button type="submit" className="add-btn">Add Task</button>
+                    </form>
+                    {error && (
+                        <p className="error-msg" role="alert">Task input cannot be empty. Please enter a valid milestone.</p>
+                    )}
+                </div>
+            );
+        }
+
+        function TaskItem({ task, onToggleTask, onDeleteTask }) {
+            return (
+                <li className={`todo-item ${task.completed ? 'completed' : ''}`}>
+                    <span>{task.text}</span>
+                    <div className="todo-actions">
+                        <button
+                            onClick={() => onToggleTask(task.id)}
+                            className="action-btn complete-btn"
+                        >
+                            {task.completed ? 'Undo' : 'Complete'}
+                        </button>
+                        <button
+                            onClick={() => onDeleteTask(task.id)}
+                            className="action-btn delete-btn"
+                        >
+                            Delete
+                        </button>
+                    </div>
+                </li>
+            );
+        }
+
+        function TaskList({ tasks, onToggleTask, onDeleteTask }) {
+            if (tasks.length === 0) {
+                return <p style={{ color: 'var(--text-muted)', textAlign: 'center', marginTop: '16px' }}>No active tasks available.</p>;
+            }
+
+            return (
+                <ul className="todo-list" aria-label="React Task Management List">
+                    {tasks.map((task) => (
+                        <TaskItem
+                            key={task.id}
+                            task={task}
+                            onToggleTask={onToggleTask}
+                            onDeleteTask={onDeleteTask}
+                        />
+                    ))}
+                </ul>
+            );
+        }
+
+        function App() {
+            const [tasks, setTasks] = useState(() => {
+                const saved = localStorage.getItem('react_tasks_jitendra');
+                return saved ? JSON.parse(saved) : [
+                    { id: 1, text: 'Initialize Lab Sheet 03 React Workspace', completed: true },
+                    { id: 2, text: 'Decompose Todo application into modular components', completed: false }
+                ];
+            });
+
+            const [darkMode, setDarkMode] = useState(() => {
+                return localStorage.getItem('react_theme_jitendra') === 'dark';
+            });
+
+            useEffect(() => {
+                localStorage.setItem('react_tasks_jitendra', JSON.stringify(tasks));
+            }, [tasks]);
+
+            useEffect(() => {
+                if (darkMode) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    localStorage.setItem('react_theme_jitendra', 'dark');
+                } else {
+                    document.documentElement.removeAttribute('data-theme');
+                    localStorage.setItem('react_theme_jitendra', 'light');
+                }
+            }, [darkMode]);
+
+            const addTask = (text) => {
+                const newTask = {
+                    id: Date.now(),
+                    text,
+                    completed: false
+                };
+                setTasks((prev) => [...prev, newTask]);
+            };
+
+            const toggleTask = (id) => {
+                setTasks((prev) =>
+                    prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t))
+                );
+            };
+
+            const deleteTask = (id) => {
+                setTasks((prev) => prev.filter((t) => t.id !== id));
+            };
+
+            return (
+                <div className="container">
+                    <header className="header-box" role="banner">
+                        <div>
+                            <h1 style={{ fontSize: '22px', color: 'var(--primary)' }}>Lab 03: Component Architecture in React.js</h1>
+                            <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>Student: <strong>Jitendra Chamoli</strong></p>
+                        </div>
+                        <button
+                            className="theme-btn"
+                            onClick={() => setDarkMode((prev) => !prev)}
+                        >
+                            {darkMode ? '☀️ Light Mode' : '🌙 Dark Mode'}
+                        </button>
+                    </header>
+
+                    <main className="card" role="main">
+                        <div style={{ borderBottom: '2px solid var(--primary)', paddingBottom: '8px', marginBottom: '20px' }}>
+                            <h2 style={{ fontSize: '18px', color: 'var(--primary)' }}>Stateful Todo Engine</h2>
+                        </div>
+                        <AddTaskForm onAddTask={addTask} />
+                        <TaskList
+                            tasks={tasks}
+                            onToggleTask={toggleTask}
+                            onDeleteTask={deleteTask}
+                        />
+                    </main>
+
+                    <footer role="contentinfo">
+                        <p>&copy; 2026 Jitendra Chamoli. All rights reserved. Full Stack Web Development Laboratory Submission.</p>
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

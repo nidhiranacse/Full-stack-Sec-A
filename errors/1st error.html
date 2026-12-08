@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HTTP Status Code Triggers</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 24px; line-height: 1.6; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    button { padding: 10px 16px; font-weight: bold; cursor: pointer; border-radius: 4px; border: 1px solid #ccc; }
+    .success { background-color: #d4edda; color: #155724; }
+    .client-err { background-color: #f8d7da; color: #721c24; }
+    .server-err { background-color: #fff3cd; color: #856404; }
+    #log { background: #1e1e1e; color: #00ff66; padding: 15px; border-radius: 6px; font-family: monospace; min-height: 80px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+
+  <h2>Trigger Genuine HTTP Status Codes</h2>
+  <p>Open <b>DevTools (F12)</b> &rarr; go to the <b>Network</b> or <b>Console</b> tab, then click any button:</p>
+
+  <div class="btn-group">
+    <!-- 2xx Success -->
+    <button class="success" onclick="fetchStatus(200)">200 OK</button>
+    <button class="success" onclick="fetchStatus(201)">201 Created</button>
+
+    <!-- 4xx Client Errors -->
+    <button class="client-err" onclick="fetchStatus(400)">400 Bad Request</button>
+    <button class="client-err" onclick="fetchStatus(401)">401 Unauthorized</button>
+    <button class="client-err" onclick="fetchStatus(403)">403 Forbidden</button>
+    <button class="client-err" onclick="fetchStatus(404)">404 Not Found</button>
+    <button class="client-err" onclick="fetchStatus(429)">429 Too Many Requests</button>
+
+    <!-- 5xx Server Errors -->
+    <button class="server-err" onclick="fetchStatus(500)">500 Internal Server Error</button>
+    <button class="server-err" onclick="fetchStatus(502)">502 Bad Gateway</button>
+    <button class="server-err" onclick="fetchStatus(503)">503 Service Unavailable</button>
+  </div>
+
+  <div id="log">Response output will appear here...</div>
+
+  <script>
+    async function fetchStatus(code) {
+      const logDiv = document.getElementById('log');
+      logDiv.innerText = `Sending request for HTTP ${code}...`;
+
+      try {
+        // httpstat.us is a public endpoint designed to return the exact HTTP status requested
+        const response = await fetch(`https://httpstat.us/${code}`);
+        
+        const output = [
+          `Response Received:`,
+          `Status Code : ${response.status}`,
+          `Status Text : ${response.statusText}`,
+          `OK Flag     : ${response.ok}`
+        ].join('\n');
+
+        logDiv.innerText = output;
+      } catch (err) {
+        logDiv.innerText = `Fetch error (Network level): ${err.message}`;
+      }
+    }
+  </script>
+</body>
+</html>

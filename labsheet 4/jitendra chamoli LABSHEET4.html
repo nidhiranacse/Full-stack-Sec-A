@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Full Stack Lab 04 - React Routing & State - Jitendra Chamoli</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --border-color: #e2e8f0;
+            --danger: #ef4444;
+            --success: #10b981;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        nav.navbar {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .nav-brand {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 14px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary);
+            background-color: #eff6ff;
+        }
+
+        .cart-badge {
+            background-color: var(--primary);
+            color: #ffffff;
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-left: 4px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: var(--shadow);
+        }
+
+        .hero {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+            color: #ffffff;
+            border-radius: 12px;
+        }
+
+        .hero h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .product-card {
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: var(--card-bg);
+        }
+
+        .product-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--success);
+            margin: 10px 0;
+        }
+
+        .loader {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 0;
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-muted);
+            font-size: 14px;
+            border-top: 1px solid var(--border-color);
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useContext, createContext } = React;
+
+        const PRODUCTS_DATA = [
+            { id: "1", name: "High-Performance Workstation", category: "Hardware", price: 2499, desc: "12-Core ARM Architecture with 32GB RAM and 1TB NVMe SSD for enterprise software development." },
+            { id: "2", name: "48-Port Managed L3 Switch", category: "Networking", price: 699, desc: "Gigabit PoE+ network switch with 176 Gbps switching fabric and remote monitoring." },
+            { id: "3", name: "Enterprise Compute Rack Server", category: "Cloud & Compute", price: 8150, desc: "Dual 96-core processors with 256GB ECC DDR5 and redundant hot-swap power supplies." }
+        ];
+
+        const CartContext = createContext();
+
+        function CartProvider({ children }) {
+            const [cart, setCart] = useState(() => {
+                const saved = localStorage.getItem("cart_jitendra");
+                return saved ? JSON.parse(saved) : [];
+            });
+
+            useEffect(() => {
+                localStorage.setItem("cart_jitendra", JSON.stringify(cart));
+            }, [cart]);
+
+            const addToCart = (product) => {
+                setCart(prev => {
+                    const exists = prev.find(item => item.id === product.id);
+                    if (exists) {
+                        return prev.map(item => item.id === product.id ? { ...item, qty: item.qty + 1 } : item);
+                    }
+                    return [...prev, { ...product, qty: 1 }];
+                });
+            };
+
+            const totalCount = cart.reduce((acc, item) => acc + item.qty, 0);
+
+            return (
+                <CartContext.Provider value={{ cart, addToCart, totalCount }}>
+                    {children}
+                </CartContext.Provider>
+            );
+        }
+
+        function NavigationBar({ currentRoute, navigate }) {
+            const { totalCount } = useContext(CartContext);
+
+            return (
+                <nav className="navbar" role="navigation">
+                    <span onClick={() => navigate('home')} className="nav-brand">Lab 04: React SPA</span>
+                    <ul className="nav-links">
+                        <li>
+                            <a className={currentRoute === 'home' ? 'active' : ''} onClick={() => navigate('home')}>Home</a>
+                        </li>
+                        <li>
+                            <a className={currentRoute.startsWith('products') ? 'active' : ''} onClick={() => navigate('products')}>Products</a>
+                        </li>
+                        <li>
+                            <span style={{ fontWeight: 600, fontSize: "14px", color: "var(--text-main)" }}>
+                                Cart <span className="cart-badge">{totalCount}</span>
+                            </span>
+                        </li>
+                    </ul>
+                </nav>
+            );
+        }
+
+        function Home({ navigate }) {
+            return (
+                <div className="card">
+                    <div className="hero">
+                        <h1>Full Stack SPA Application</h1>
+                        <p style={{ opacity: 0.9, marginTop: '6px' }}>Student: <strong>Jitendra Chamoli</strong> | React Routing &amp; Context State Management</p>
+                    </div>
+                    <div style={{ marginTop: '24px', textAlign: 'center' }}>
+                        <h2 style={{ fontSize: '20px', marginBottom: '8px' }}>Global Context &amp; Route Synchronization</h2>
+                        <p style={{ color: 'var(--text-muted)', maxWidth: '600px', margin: '0 auto 18px auto' }}>
+                            Demonstrating dynamic client-side SPA routing, parameter passing, asynchronous data loading states, and Context-driven cart management.
+                        </p>
+                        <button onClick={() => navigate('products')} className="btn">Explore Product Catalog &rarr;</button>
+                    </div>
+                </div>
+            );
+        }
+
+        function Products({ navigate }) {
+            const [products, setProducts] = useState([]);
+            const [loading, setLoading] = useState(true);
+            const { addToCart } = useContext(CartContext);
+
+            useEffect(() => {
+                const timer = setTimeout(() => {
+                    setProducts(PRODUCTS_DATA);
+                    setLoading(false);
+                }, 500);
+                return () => clearTimeout(timer);
+            }, []);
+
+            if (loading) {
+                return (
+                    <div className="card">
+                        <div className="loader">Loading product catalog...</div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="card">
+                    <h2 style={{ fontSize: '20px', color: 'var(--primary)', borderBottom: '2px solid var(--primary)', paddingBottom: '8px' }}>
+                        Product Inventory
+                    </h2>
+                    <div className="products-grid">
+                        {products.map(prod => (
+                            <div key={prod.id} className="product-card">
+                                <div>
+                                    <span style={{ fontSize: '12px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{prod.category}</span>
+                                    <h3 style={{ fontSize: '16px', margin: '4px 0' }}>{prod.name}</h3>
+                                    <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{prod.desc.substring(0, 75)}...</p>
+                                    <div className="product-price">${prod.price}.00</div>
+                                </div>
+                                <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
+                                    <button onClick={() => navigate(`products/${prod.id}`)} className="btn" style={{ flex: 1, fontSize: '13px' }}>
+                                        View Details
+                                    </button>
+                                    <button onClick={() => addToCart(prod)} className="btn btn-success" style={{ fontSize: '13px' }}>
+                                        + Cart
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        function ProductDetails({ productId, navigate }) {
+            const { addToCart } = useContext(CartContext);
+            const [product, setProduct] = useState(null);
+            const [loading, setLoading] = useState(true);
+
+            useEffect(() => {
+                const timer = setTimeout(() => {
+                    const item = PRODUCTS_DATA.find(p => p.id === productId);
+                    setProduct(item || null);
+                    setLoading(false);
+                }, 400);
+                return () => clearTimeout(timer);
+            }, [productId]);
+
+            if (loading) {
+                return (
+                    <div className="card">
+                        <div className="loader">Retrieving item specifications...</div>
+                    </div>
+                );
+            }
+
+            if (!product) {
+                return (
+                    <div className="card" style={{ textAlign: 'center', padding: '40px' }}>
+                        <h2 style={{ color: 'var(--danger)', marginBottom: '8px' }}>Product Not Found</h2>
+                        <p style={{ color: 'var(--text-muted)', marginBottom: '16px' }}>No catalog item exists matching ID: {productId}</p>
+                        <button onClick={() => navigate('products')} className="btn">Return to Catalog</button>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="card">
+                    <button onClick={() => navigate('products')} className="btn" style={{ background: '#e2e8f0', color: '#1e293b', marginBottom: '16px' }}>
+                        &larr; Back to Products
+                    </button>
+                    <div>
+                        <span style={{ fontSize: '12px', color: 'var(--primary)', fontWeight: 700, textTransform: 'uppercase' }}>{product.category}</span>
+                        <h1 style={{ fontSize: '24px', margin: '6px 0 12px 0' }}>{product.name}</h1>
+                        <p style={{ color: 'var(--text-muted)', fontSize: '15px', lineHeight: '1.7', marginBottom: '20px' }}>{product.desc}</p>
+                        <div className="product-price" style={{ fontSize: '24px' }}>${product.price}.00 USD</div>
+                        <div style={{ marginTop: '20px' }}>
+                            <button onClick={() => addToCart(product)} className="btn btn-success" style={{ padding: '12px 24px', fontSize: '15px' }}>
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function NotFound({ navigate }) {
+            return (
+                <div className="card" style={{ textAlign: 'center', padding: '60px 20px' }}>
+                    <h1 style={{ fontSize: '48px', color: 'var(--danger)', marginBottom: '8px' }}>404</h1>
+                    <h2 style={{ fontSize: '20px', marginBottom: '12px' }}>Page Not Found</h2>
+                    <p style={{ color: 'var(--text-muted)', marginBottom: '20px' }}>The requested route does not exist.</p>
+                    <button onClick={() => navigate('home')} className="btn">Return to Home</button>
+                </div>
+            );
+        }
+
+        function App() {
+            const [route, setRoute] = useState(() => {
+                const hash = window.location.hash.replace(/^#\/?/, '');
+                return hash || 'home';
+            });
+
+            useEffect(() => {
+                const handleHashChange = () => {
+                    const hash = window.location.hash.replace(/^#\/?/, '');
+                    setRoute(hash || 'home');
+                };
+                window.addEventListener('hashchange', handleHashChange);
+                return () => window.removeEventListener('hashchange', handleHashChange);
+            }, []);
+
+            const navigate = (to) => {
+                window.location.hash = `#/${to}`;
+                setRoute(to);
+            };
+
+            const renderView = () => {
+                if (route === 'home' || route === '') {
+                    return <Home navigate={navigate} />;
+                }
+                if (route === 'products') {
+                    return <Products navigate={navigate} />;
+                }
+                if (route.startsWith('products/')) {
+                    const id = route.split('/')[1];
+                    return <ProductDetails productId={id} navigate={navigate} />;
+                }
+                return <NotFound navigate={navigate} />;
+            };
+
+            return (
+                <CartProvider>
+                    <div className="container">
+                        <NavigationBar currentRoute={route} navigate={navigate} />
+                        <main role="main">
+                            {renderView()}
+                        </main>
+                        <footer role="contentinfo">
+                            <p>&copy; 2026 Jitendra Chamoli. All rights reserved. Full Stack Web Development Laboratory Submission.</p>
+                        </footer>
+                    </div>
+                </CartProvider>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

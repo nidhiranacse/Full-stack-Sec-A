@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab Sheet 05 - React Forms</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body style="margin: 0; background-color: #f8fafc; font-family: sans-serif;">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    const calculateStrength = (password) => {
+      if (!password) return { score: 0, label: 'Empty', color: '#e2e8f0' };
+      let score = 0;
+      if (password.length >= 8) score += 1;
+      if (/[A-Z]/.test(password)) score += 1;
+      if (/[0-9]/.test(password)) score += 1;
+      if (/[^A-Za-z0-9]/.test(password)) score += 1;
+
+      const tiers = [
+        { score: 0, label: 'Too Short', color: '#ef4444' },
+        { score: 1, label: 'Weak', color: '#f87171' },
+        { score: 2, label: 'Fair', color: '#facc15' },
+        { score: 3, label: 'Good', color: '#60a5fa' },
+        { score: 4, label: 'Strong', color: '#22c55e' },
+      ];
+      return tiers[score];
+    };
+
+    function PasswordStrengthMeter({ password }) {
+      const strength = calculateStrength(password);
+      const percentage = (strength.score / 4) * 100;
+
+      return (
+        <div style={{ marginTop: '8px', width: '100%' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', marginBottom: '4px' }}>
+            <span>Strength:</span>
+            <span style={{ fontWeight: 'bold', color: strength.color }}>{strength.label}</span>
+          </div>
+          <div style={{ height: '6px', background: '#e2e8f0', borderRadius: '3px', overflow: 'hidden' }}>
+            <div style={{ height: '100%', width: `${percentage}%`, backgroundColor: strength.color, transition: 'width 0.3s ease, background-color 0.3s ease' }} />
+          </div>
+        </div>
+      );
+    }
+
+    function LoginForm({ onLoginSuccess }) {
+      const [formData, setFormData] = useState({ email: '', password: '' });
+      const [touched, setTouched] = useState({ email: false, password: false });
+      const [serverError, setServerError] = useState('');
+      const [loading, setLoading] = useState(false);
+
+      const errors = {
+        email: !formData.email ? 'Email is required' : !EMAIL_REGEX.test(formData.email) ? 'Please enter a valid email address' : '',
+        password: !formData.password ? 'Password is required' : calculateStrength(formData.password).score < 2 ? 'Password must meet at least "Fair" complexity criteria' : '',
+      };
+
+      const isFormValid = !errors.email && !errors.password;
+
+      const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData((prev) => ({ ...prev, [name]: value }));
+      };
+
+      const handleBlur = (e) => {
+        const { name } = e.target;
+        setTouched((prev) => ({ ...prev, [name]: true }));
+      };
+
+      const handleSubmit = async (e) => {
+        e.preventDefault();
+        setTouched({ email: true, password: true });
+        if (!isFormValid) return;
+
+        setLoading(true);
+        setServerError('');
+        try {
+          const response = await fetch('http://localhost:5000/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData),
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.message || 'Authentication failed');
+          if (onLoginSuccess) onLoginSuccess(data);
+        } catch (err) {
+          setServerError(err.message);
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      return (
+        <form onSubmit={handleSubmit} style={styles.card}>
+          <h2 style={styles.heading}>Task 5.1 & 5.2: Login Form</h2>
+          {serverError && <div style={styles.errorAlert}>{serverError}</div>}
+
+          <div style={styles.fieldGroup}>
+            <label style={styles.label}>Email Address</label>
+            <input type="email" name="email" value={formData.email} onChange={handleChange} onBlur={handleBlur} placeholder="user@example.com" style={{ ...styles.input, borderColor: touched.email && errors.email ? '#ef4444' : '#cbd5e1' }} />
+            {touched.email && errors.email && <span style={styles.errorBadge}>{errors.email}</span>}
+          </div>
+
+          <div style={styles.fieldGroup}>
+            <label style={styles.label}>Password</label>
+            <input type="password" name="password" value={formData.password} onChange={handleChange} onBlur={handleBlur} placeholder="••••••••" style={{ ...styles.input, borderColor: touched.password && errors.password ? '#ef4444' : '#cbd5e1' }} />
+            <PasswordStrengthMeter password={formData.password} />
+            {touched.password && errors.password && <span style={styles.errorBadge}>{errors.password}</span>}
+          </div>
+
+          <button type="submit" disabled={loading || (touched.email && !isFormValid)} style={{ ...styles.button, opacity: loading || (touched.email && !isFormValid) ? 0.6 : 1 }}>
+            {loading ? 'Authenticating...' : 'Sign In'}
+          </button>
+        </form>
+      );
+    }
+
+    function AccountStep({ data, updateData, errors }) {
+      return (
+        <div>
+          <label style={styles.label}>Full Name</label>
+          <input type="text" value={data.fullName} onChange={(e) => updateData('fullName', e.target.value)} style={styles.input} />
+          {errors.fullName && <p style={styles.errorBadge}>{errors.fullName}</p>}
+
+          <label style={{ ...styles.label, marginTop: '10px' }}>Email</label>
+          <input type="email" value={data.email} onChange={(e) => updateData('email', e.target.value)} style={styles.input} />
+          {errors.email && <p style={styles.errorBadge}>{errors.email}</p>}
+
+          <label style={{ ...styles.label, marginTop: '10px' }}>Password</label>
+          <input type="password" value={data.password} onChange={(e) => updateData('password', e.target.value)} style={styles.input} />
+          <PasswordStrengthMeter password={data.password} />
+          {errors.password && <p style={styles.errorBadge}>{errors.password}</p>}
+        </div>
+      );
+    }
+
+    function ProfileStep({ data, updateData, errors }) {
+      return (
+        <div>
+          <label style={styles.label}>Primary Role</label>
+          <select value={data.role} onChange={(e) => updateData('role', e.target.value)} style={styles.input}>
+            <option value="">Select Role</option>
+            <option value="developer">Developer</option>
+            <option value="designer">UI/UX Designer</option>
+            <option value="manager">Product Manager</option>
+          </select>
+          {errors.role && <p style={styles.errorBadge}>{errors.role}</p>}
+
+          <label style={{ ...styles.label, marginTop: '10px' }}>Company / Organization</label>
+          <input type="text" value={data.organization} onChange={(e) => updateData('organization', e.target.value)} style={styles.input} />
+          {errors.organization && <p style={styles.errorBadge}>{errors.organization}</p>}
+        </div>
+      );
+    }
+
+    function ReviewStep({ data }) {
+      return (
+        <div>
+          <h3 style={{ margin: '0 0 10px 0' }}>Review Details</h3>
+          <ul style={{ listStyle: 'none', padding: 0, lineHeight: '1.8' }}>
+            <li><strong>Name:</strong> {data.fullName}</li>
+            <li><strong>Email:</strong> {data.email}</li>
+            <li><strong>Role:</strong> {data.role}</li>
+            <li><strong>Org:</strong> {data.organization}</li>
+          </ul>
+        </div>
+      );
+    }
+
+    function MultiStepWizard() {
+      const [currentStep, setCurrentStep] = useState(0);
+      const [formData, setFormData] = useState({ fullName: '', email: '', password: '', role: '', organization: '' });
+      const [errors, setErrors] = useState({});
+      const [submitted, setSubmitted] = useState(false);
+
+      const updateData = (field, value) => setFormData((prev) => ({ ...prev, [field]: value }));
+
+      const validateCurrentStep = () => {
+        const errs = {};
+        if (currentStep === 0) {
+          if (!formData.fullName.trim()) errs.fullName = 'Full Name is required';
+          if (!EMAIL_REGEX.test(formData.email)) errs.email = 'Valid email is required';
+          if (calculateStrength(formData.password).score < 2) errs.password = 'Password is too weak';
+        } else if (currentStep === 1) {
+          if (!formData.role) errs.role = 'Please select a role';
+          if (!formData.organization.trim()) errs.organization = 'Organization is required';
+        }
+        setErrors(errs);
+        return Object.keys(errs).length === 0;
+      };
+
+      const handleNext = () => { if (validateCurrentStep()) setCurrentStep((prev) => prev + 1); };
+      const handleBack = () => { setErrors({}); setCurrentStep((prev) => prev - 1); };
+
+      const handleFinalSubmit = async () => {
+        try {
+          const response = await fetch('http://localhost:5000/api/onboarding/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData),
+          });
+          if (response.ok) setSubmitted(true);
+        } catch (error) {
+          console.error('Submission failed', error);
+        }
+      };
+
+      if (submitted) {
+        return (
+          <div style={styles.card}>
+            <h2>Registration Complete</h2>
+            <p>Your profile has been created successfully.</p>
+          </div>
+        );
+      }
+
+      const steps = [
+        <AccountStep data={formData} updateData={updateData} errors={errors} />,
+        <ProfileStep data={formData} updateData={updateData} errors={errors} />,
+        <ReviewStep data={formData} />,
+      ];
+
+      return (
+        <div style={styles.card}>
+          <h2 style={styles.heading}>Task 5.3: Onboarding Wizard</h2>
+          <div style={{ fontWeight: 'bold', marginBottom: '1.5rem', color: '#64748b' }}>Step {currentStep + 1} of 3</div>
+          {steps[currentStep]}
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1.5rem' }}>
+            {currentStep > 0 && <button onClick={handleBack} style={{ ...styles.button, background: '#f1f5f9', color: '#334155', border: '1px solid #cbd5e1', width: 'auto' }}>Back</button>}
+            {currentStep < steps.length - 1 ? (
+              <button onClick={handleNext} style={{ ...styles.button, width: 'auto', marginLeft: 'auto' }}>Next</button>
+            ) : (
+              <button onClick={handleFinalSubmit} style={{ ...styles.button, width: 'auto', marginLeft: 'auto' }}>Submit Onboarding</button>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    const styles = {
+      card: { maxWidth: '420px', margin: '2rem auto', padding: '2rem', border: '1px solid #e2e8f0', borderRadius: '8px', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)', background: '#fff' },
+      heading: { margin: '0 0 1.25rem 0', fontSize: '1.25rem', textAlign: 'center' },
+      fieldGroup: { marginBottom: '1.25rem', display: 'flex', flexDirection: 'column' },
+      label: { fontSize: '0.875rem', fontWeight: 600, marginBottom: '0.25rem', display: 'block' },
+      input: { width: '100%', boxSizing: 'border-box', padding: '0.5rem 0.75rem', borderRadius: '4px', border: '1px solid #cbd5e1', fontSize: '1rem', outline: 'none' },
+      errorBadge: { marginTop: '4px', fontSize: '0.75rem', color: '#ef4444', fontWeight: 500 },
+      errorAlert: { padding: '0.5rem', backgroundColor: '#fee2e2', color: '#991b1b', borderRadius: '4px', marginBottom: '1rem', fontSize: '0.875rem' },
+      button: { width: '100%', padding: '0.75rem', backgroundColor: '#2563eb', color: '#fff', border: 'none', borderRadius: '4px', fontWeight: 600, cursor: 'pointer' },
+    };
+
+    function App() {
+      return (
+        <div style={{ padding: '20px' }}>
+          <LoginForm onLoginSuccess={(user) => console.log('Logged in:', user)} />
+          <hr style={{ maxWidth: '450px', margin: '2rem auto', border: 'none', borderTop: '1px solid #e2e8f0' }} />
+          <MultiStepWizard />
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>

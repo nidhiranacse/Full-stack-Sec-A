@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Full Stack Lab Sheet 02 - Jitendra Chamoli</title>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --border-color: #e2e8f0;
+            --danger: #ef4444;
+            --success: #10b981;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #60a5fa;
+            --border-color: #334155;
+            --danger: #f87171;
+            --success: #34d399;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 24px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        header.main-header {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header-title h1 {
+            font-size: 24px;
+            color: var(--primary);
+        }
+
+        .header-title p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .theme-btn {
+            background-color: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .theme-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-header {
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+        }
+
+        .card-header h2 {
+            font-size: 20px;
+            color: var(--primary);
+        }
+
+        .hero-banner {
+            background: linear-gradient(135deg, rgba(37,99,235,0.1), rgba(59,130,246,0.05));
+            border: 1px dashed var(--primary);
+            border-radius: 8px;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .hero-banner h3 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .hero-banner p {
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .gallery-flex {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .gallery-item {
+            flex: 1 1 calc(33.333% - 20px);
+            min-width: 250px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transform: translateY(0);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 12px 20px -5px rgba(0, 0, 0, 0.2);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .gallery-desc {
+            padding: 14px;
+        }
+
+        .gallery-desc h4 {
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .gallery-desc p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .todo-form {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .todo-input {
+            flex: 1;
+            min-width: 240px;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .todo-input:focus {
+            border-color: var(--primary);
+        }
+
+        .add-btn {
+            background-color: var(--success);
+            color: #ffffff;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .error-msg {
+            color: var(--danger);
+            font-size: 13px;
+            font-weight: 500;
+            display: none;
+            margin-bottom: 16px;
+        }
+
+        .error-msg.active {
+            display: block;
+        }
+
+        .todo-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .todo-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            padding: 12px 16px;
+            border-radius: 8px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .todo-item.completed span {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .todo-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .complete-btn {
+            background-color: var(--primary);
+            color: #ffffff;
+        }
+
+        .delete-btn {
+            background-color: var(--danger);
+            color: #ffffff;
+        }
+
+        footer.main-footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-muted);
+            font-size: 14px;
+            border-top: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <header class="main-header" role="banner">
+            <div class="header-title">
+                <h1>Full Stack Web Development — Lab Sheet 02</h1>
+                <p>Student: <strong>Jitendra Chamoli</strong> | Topic: Dynamic Interface Styling &amp; Scripting Interactivity</p>
+            </div>
+            <button id="theme-toggle-btn" class="theme-btn" aria-label="Toggle display theme">
+                <span id="theme-icon">🌙</span> <span id="theme-text">Dark Mode</span>
+            </button>
+        </header>
+
+        <main class="container" style="gap: 32px; padding: 0;">
+
+            <section id="task-1" class="card" aria-labelledby="task1-heading">
+                <div class="card-header">
+                    <h2 id="task1-heading">Task 2.1: Dynamic Theme Override (CSS Variables &amp; DOM Scripting)</h2>
+                </div>
+                <div class="hero-banner">
+                    <h3>Interactive Landing Container</h3>
+                    <p>This layout utilizes custom CSS custom properties variables bound to the root hierarchy, dynamically recomputed via JavaScript runtime state shifts.</p>
+                </div>
+            </section>
+
+            <section id="task-2" class="card" aria-labelledby="task2-heading">
+                <div class="card-header">
+                    <h2 id="task2-heading">Task 2.2: Responsive Flexbox Media Grid with Hover Transforms</h2>
+                </div>
+                <div class="gallery-flex">
+                    <article class="gallery-item">
+                        <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=500&q=80" alt="Full stack programming station setup">
+                        <div class="gallery-desc">
+                            <h4>Development Workspace</h4>
+                            <p>Full-stack engineered workstations with multi-monitor configurations.</p>
+                        </div>
+                    </article>
+
+                    <article class="gallery-item">
+                        <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&q=80" alt="Clean code editor on screen">
+                        <div class="gallery-desc">
+                            <h4>Algorithmic Scripting</h4>
+                            <p>Dynamic client-side event binding and DOM node orchestration.</p>
+                        </div>
+                    </article>
+
+                    <article class="gallery-item">
+                        <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=500&q=80" alt="Cybersecurity matrix stream">
+                        <div class="gallery-desc">
+                            <h4>Cloud Telemetry &amp; APIs</h4>
+                            <p>Distributed backend systems architecture and secure streaming nodes.</p>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <section id="task-3" class="card" aria-labelledby="task3-heading">
+                <div class="card-header">
+                    <h2 id="task3-heading">Task 2.3: Interactive Todo Application (Runtime Node Injection)</h2>
+                </div>
+
+                <form id="todo-form" class="todo-form" novalidate>
+                    <input type="text" id="todo-input" class="todo-input" placeholder="Enter a new lab milestone..." autocomplete="off">
+                    <button type="submit" class="add-btn">Add Task</button>
+                </form>
+
+                <p id="error-message" class="error-msg" role="alert">Task input field cannot be empty. Please specify a valid objective.</p>
+
+                <ul id="todo-list" class="todo-list" aria-label="Task Management List">
+                    <li class="todo-item">
+                        <span>Initialize Lab Sheet 02 Git Repository</span>
+                        <div class="todo-actions">
+                            <button class="action-btn complete-btn">Complete</button>
+                            <button class="action-btn delete-btn">Delete</button>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+
+        </main>
+
+        <footer class="main-footer" role="contentinfo">
+            <p>&copy; 2026 Jitendra Chamoli. All rights reserved. Full Stack Web Development Laboratory Submission.</p>
+        </footer>
+
+    </div>
+
+    <script>
+        const themeBtn = document.getElementById('theme-toggle-btn');
+        const themeIcon = document.getElementById('theme-icon');
+        const themeText = document.getElementById('theme-text');
+        const htmlRoot = document.documentElement;
+
+        themeBtn.addEventListener('click', () => {
+            const currentTheme = htmlRoot.getAttribute('data-theme');
+            if (currentTheme === 'dark') {
+                htmlRoot.removeAttribute('data-theme');
+                themeIcon.textContent = '🌙';
+                themeText.textContent = 'Dark Mode';
+            } else {
+                htmlRoot.setAttribute('data-theme', 'dark');
+                themeIcon.textContent = '☀️';
+                themeText.textContent = 'Light Mode';
+            }
+        });
+
+        const todoForm = document.getElementById('todo-form');
+        const todoInput = document.getElementById('todo-input');
+        const todoList = document.getElementById('todo-list');
+        const errorMsg = document.getElementById('error-message');
+
+        function bindTodoEvents(item) {
+            const completeBtn = item.querySelector('.complete-btn');
+            const deleteBtn = item.querySelector('.delete-btn');
+
+            completeBtn.addEventListener('click', () => {
+                item.classList.toggle('completed');
+                completeBtn.textContent = item.classList.contains('completed') ? 'Undo' : 'Complete';
+            });
+
+            deleteBtn.addEventListener('click', () => {
+                item.remove();
+            });
+        }
+
+        document.querySelectorAll('.todo-item').forEach(bindTodoEvents);
+
+        todoForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = todoInput.value.trim();
+
+            if (text === '') {
+                errorMsg.classList.add('active');
+                todoInput.style.borderColor = 'var(--danger)';
+                return;
+            }
+
+            errorMsg.classList.remove('active');
+            todoInput.style.borderColor = 'var(--border-color)';
+
+            const li = document.createElement('li');
+            li.className = 'todo-item';
+
+            const span = document.createElement('span');
+            span.textContent = text;
+
+            const actionsDiv = document.createElement('div');
+            actionsDiv.className = 'todo-actions';
+
+            const completeBtn = document.createElement('button');
+            completeBtn.className = 'action-btn complete-btn';
+            completeBtn.textContent = 'Complete';
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'action-btn delete-btn';
+            deleteBtn.textContent = 'Delete';
+
+            actionsDiv.appendChild(completeBtn);
+            actionsDiv.appendChild(deleteBtn);
+
+            li.appendChild(span);
+            li.appendChild(actionsDiv);
+
+            bindTodoEvents(li);
+
+            todoList.appendChild(li);
+            todoInput.value = '';
+            todoInput.focus();
+        });
+
+        todoInput.addEventListener('input', () => {
+            if (todoInput.value.trim() !== '') {
+                errorMsg.classList.remove('active');
+                todoInput.style.borderColor = 'var(--border-color)';
+            }
+        });
+    </script>
+</body>
+</html>
