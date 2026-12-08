@@ -1,0 +1,43 @@
+app.post('/book', async (req, res) => {
+ const { user_id, seat_id } = req.body;
+ const client = await pool.connect();
+
+ try {
+ await client.query('BEGIN');
+
+ const result = await client.query(
+ 'SELECT * FROM seats WHERE id = $1 FOR UPDATE',
+ [seat_id]
+ );
+
+ if (result.rows.length === 0) {
+ await client.query('ROLLBACK');
+ return res.status(404).json({ error: 'Seat not found' });
+ }
+
+ const seat = result.rows[0];
+
+ if (seat.status === 'booked') {
+ await client.query('ROLLBACK');
+ return res.status(409).json({ error: 'Already booked' });
+ }
+
+ await client.query(
+ 'UPDATE seats SET status = $1, booked_by = $2 WHERE id = $3',
+ ['booked', user_id, seat_id]
+ );
+
+ await client.query(
+ 'INSERT INTO bookings (user_id, seat_id) VALUES ($1, $2)',
+ [user_id, seat_id]
+ );
+
+ await client.query('COMMIT');
+ res.json({ success: true, message: 'Seat booked' });
+
+ } catch (err) {
+ await client.query('ROLLBACK');
+ res.status(500).json({ error: 'Booking failed' });
+ } finally {
+ client.release();
+‎Read more
