@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Part A — Stored XSS in a Comment Section</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Stored XSS in a Comment Section</h1>
+      <p class="note">
+        Both pages read from the same comment store. The only differences are how
+        a comment is written to the DOM, whether the input is sanitized, and
+        whether the page is served with security headers.
+      </p>
+
+      <section class="cards">
+        <a class="card bad" href="/vulnerable">
+          <h2>Vulnerable</h2>
+          <p>Renders with <code>innerHTML</code>. No CSP, no <code>helmet</code>.</p>
+          <p class="expect">Expect: an alert box.</p>
+        </a>
+        <a class="card good" href="/fixed">
+          <h2>Fixed</h2>
+          <p>Renders with <code>textContent</code>. Sanitized on write. CSP + <code>helmet</code>.</p>
+          <p class="expect">Expect: inert text, no alert.</p>
+        </a>
+      </section>
+
+      <h2>Attack payload</h2>
+      <p class="note">Paste this into the comment box on either page.</p>
+      <pre><code>&lt;img src=x onerror="alert('XSS: ' + document.cookie)"&gt;</code></pre>
+      <p class="note">
+        Both pages set a <code>session</code> cookie, so a successful execution
+        proves script running in the page can read credentials.
+      </p>
+    </main>
+  </body>
+</html>
