@@ -1,20 +1,19 @@
 {
-  "name": "labsheet-9-full-stack",
+  "dependencies": {
+    "express": "^5.3.0",
+    "joi": "^18.3.2"
+  },
+  "name": "end-term-practical",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "server.js",
+  "devDependencies": {},
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
-  "dependencies": {
-    "cors": "^2.8.6",
-    "express": "^5.2.1",
-    "mongoose": "^9.9.5",
-    "sequelize": "^6.37.8",
-    "sqlite3": "^6.0.1"
-  }
+  "type": "commonjs"
 }
