@@ -1,0 +1,41 @@
+
+/*
+Q14 (Part A): Write an SQL query to find the top 3
+best-selling products in each category using window functions.
+*/
+
+WITH ProductSales AS (
+    SELECT
+        p.product_id,
+        p.product_name,
+        p.category_id,
+        SUM(oi.quantity) AS total_sold
+    FROM Products p
+    JOIN Order_Items oi
+        ON p.product_id = oi.product_id
+    GROUP BY
+        p.product_id,
+        p.product_name,
+        p.category_id
+),
+RankedProducts AS (
+    SELECT
+        product_id,
+        product_name,
+        category_id,
+        total_sold,
+        ROW_NUMBER() OVER (
+            PARTITION BY category_id
+            ORDER BY total_sold DESC
+        ) AS rank_no
+    FROM ProductSales
+)
+SELECT
+    product_id,
+    product_name,
+    category_id,
+    total_sold,
+    rank_no
+FROM RankedProducts
+WHERE rank_no <= 3
+ORDER BY category_id, rank_no;
