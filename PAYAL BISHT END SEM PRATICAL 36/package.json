@@ -1,0 +1,29 @@
+{
+  "name": "soft-delete-orm-hooks",
+  "version": "1.0.0",
+  "description": "Soft delete implementation with createdAt, updatedAt, and deletedAt fields using Sequelize ORM hooks, excluding deleted records by default.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "demo": "node src/demo.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "sequelize",
+    "orm-hooks",
+    "soft-delete",
+    "sqlite",
+    "express",
+    "nodejs"
+  ],
+  "author": "Payal Bisht (CU24250054)",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.21.2",
+    "sequelize": "^6.37.7",
+    "sqlite3": "^5.1.7"
+  },
+  "devDependencies": {
+    "supertest": "^7.0.0"
+  }
+}
