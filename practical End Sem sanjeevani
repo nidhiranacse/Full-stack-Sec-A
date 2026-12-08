@@ -1,0 +1,29 @@
+WITH ProductSales AS (
+    SELECT
+        p.product_id,
+        p.product_name,
+        p.category,
+        SUM(oi.quantity) AS total_sold
+    FROM products p
+    JOIN order_items oi
+        ON p.product_id = oi.product_id
+    GROUP BY
+        p.product_id,
+        p.product_name,
+        p.category
+),
+RankedProducts AS (
+    SELECT
+        product_id,
+        product_name,
+        category,
+        total_sold,
+        RANK() OVER (
+            PARTITION BY category
+            ORDER BY total_sold DESC
+        ) AS product_rank
+    FROM ProductSales
+)
+SELECT *
+FROM RankedProducts
+WHERE product_rank <= 3;
